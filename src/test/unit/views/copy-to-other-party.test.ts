@@ -63,7 +63,7 @@ describe('Copy to the other party page', () => {
 
   it('should give the find legal advice link discernible text', () => {
     const legalAdviceLink = htmlRes.querySelector('a[href="https://www.gov.uk/find-legal-advice"]');
-    expect(legalAdviceLink, 'Find legal advice link does not exist').to.not.equal(null);
+    expect(legalAdviceLink, 'Find legal advice link does not exist').to.not.be.null;
     expect(legalAdviceLink.textContent.trim()).to.equal('Find legal advice (opens in new tab)');
   });
 });
