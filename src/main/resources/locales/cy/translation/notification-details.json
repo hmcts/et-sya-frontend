@@ -19,6 +19,7 @@
   "respond": "Ymateb",
   "tribunal": "Tribiwnlys",
   "Yes - view document for details": "Oes - gweler y ddogfen am fanylion",
+  "optionalViewDocumentForDetails": "[W] Optional - View document for details",
   "Caseworker": "Gweithiwr achos",
   "Claimant": "Hawlydd",
   "Respondent": "Atebydd",
@@ -33,6 +34,7 @@
   "notificationSubject": "[W] Notification subject",
   "notificationType": "[W] Notification type",
   "Considering claims together": "[W] Considering claims together",
+  "You're now part of a group claim": "[W] You're now part of a group claim",
   "partOfGroupClaim": "[W] You're now part of a group claim",
   "groupClaims": "[W] Group claims",
   "groupClaimMadeBy": "[W] Group claim notification made by"

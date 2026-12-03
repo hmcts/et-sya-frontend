@@ -4,7 +4,7 @@
     <h3 class="govuk-notification-banner__heading">
       {% if notificationsNotViewedCount > 1 %}
         {{ notificationBanner.orderOrRequest.multipleNotifications }}
-      {% elif order.needsResponse %}
+      {% elif hasResponseRequiredNotification %}
         {{ notificationBanner.orderOrRequest.responseRequired }}
       {% else %}
         {{ notificationBanner.orderOrRequest.noResponseRequired }}

@@ -285,7 +285,7 @@ describe('Tribunal order or request Details helper', () => {
     expect(pageContent[3].key).toEqual({ classes: summaryListClass, text: 'Sent by' });
     expect(pageContent[3].value).toEqual({ text: 'Tribunal' });
     expect(pageContent[4].key).toEqual({ classes: summaryListClass, text: 'Response due' });
-    expect(pageContent[4].value).toEqual({ text: 'Yes - view document for details' });
+    expect(pageContent[4].value).toEqual({ text: 'Optional - View document for details' });
     expect(pageContent[5].key).toEqual({ classes: summaryListClass, text: 'Party or parties to respond' });
     expect(pageContent[5].value).toEqual({ text: 'Both parties' });
     expect(pageContent[6].key).toEqual({ classes: summaryListClass, text: 'Case management order made by' });
@@ -485,19 +485,63 @@ describe('Tribunal order or request Details helper', () => {
       expect(userCase.hubLinksStatuses[HubLinkNames.TribunalOrders]).toStrictEqual(HubLinkStatus.SUBMITTED);
     });
 
-    it('tribunal orders and requests section should be responseOptional when a Group Claims Considering claims together notification has response optional', async () => {
+    it('tribunal orders and requests section should be responseOptional when a notification has responseOptional status', async () => {
       const userCase = { ...mockUserCaseWithCitizenHubLinks };
       const notificationGroupClaim = {
         value: {
           date: dayjs().subtract(2, 'day').format('D MMMM YYYY'),
           sendNotificationGroupClaims: 'Considering claims together',
           sendNotificationResponseTribunal: ResponseRequired.YES,
+          notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+        } as SendNotificationType,
+      } as SendNotificationTypeItem;
+      const viewedNotification = {
+        value: {
+          sendNotificationNotify: Parties.BOTH_PARTIES,
           notificationState: HubLinkStatus.VIEWED,
         } as SendNotificationType,
       } as SendNotificationTypeItem;
 
-      await activateTribunalOrdersAndRequestsLink([notificationGroupClaim], userCase);
+      await activateTribunalOrdersAndRequestsLink([notificationGroupClaim, viewedNotification], userCase);
       expect(userCase.hubLinksStatuses[HubLinkNames.TribunalOrders]).toStrictEqual(HubLinkStatus.RESPONSE_OPTIONAL);
+    });
+
+    it('tribunal orders and requests section should prioritise notStartedYet over responseOptional', async () => {
+      const userCase = { ...mockUserCaseWithCitizenHubLinks };
+      const notificationGroupClaim = {
+        value: {
+          sendNotificationNotify: Parties.BOTH_PARTIES,
+          notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+        } as SendNotificationType,
+      } as SendNotificationTypeItem;
+      const notificationNotStarted = {
+        value: {
+          sendNotificationNotify: Parties.BOTH_PARTIES,
+          notificationState: HubLinkStatus.NOT_STARTED_YET,
+        } as SendNotificationType,
+      } as SendNotificationTypeItem;
+
+      await activateTribunalOrdersAndRequestsLink([notificationGroupClaim, notificationNotStarted], userCase);
+      expect(userCase.hubLinksStatuses[HubLinkNames.TribunalOrders]).toStrictEqual(HubLinkStatus.NOT_STARTED_YET);
+    });
+
+    it('tribunal orders and requests section should prioritise notViewedYet over responseOptional', async () => {
+      const userCase = { ...mockUserCaseWithCitizenHubLinks };
+      const notificationGroupClaim = {
+        value: {
+          sendNotificationNotify: Parties.BOTH_PARTIES,
+          notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+        } as SendNotificationType,
+      } as SendNotificationTypeItem;
+      const notificationNotViewed = {
+        value: {
+          sendNotificationNotify: Parties.BOTH_PARTIES,
+          notificationState: HubLinkStatus.NOT_VIEWED,
+        } as SendNotificationType,
+      } as SendNotificationTypeItem;
+
+      await activateTribunalOrdersAndRequestsLink([notificationGroupClaim, notificationNotViewed], userCase);
+      expect(userCase.hubLinksStatuses[HubLinkNames.TribunalOrders]).toStrictEqual(HubLinkStatus.NOT_VIEWED);
     });
 
     it('tribunal orders and requests section should be not started when a response is required for any notification', async () => {
@@ -786,6 +830,44 @@ describe('Tribunal order or request Details helper', () => {
       setNotificationBannerData([notification], 'url');
       expect(notification.showAlert).toBeFalsy();
     });
+
+    it('should show responseOptional Group Claims notification in banner with respond link within 7 days', () => {
+      const notification: SendNotificationTypeItem = {
+        id: '1',
+        value: {
+          sendNotificationSubject: [NotificationSubjects.GROUP_CLAIMS],
+          sendNotificationGroupClaims: NotificationSubjects.CONSIDERING_CLAIMS_TOGETHER,
+          sendNotificationResponseTribunal: ResponseRequired.YES,
+          sendNotificationSelectParties: Parties.CLAIMANT_ONLY,
+          sendNotificationNotify: Parties.CLAIMANT_ONLY,
+          notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+          date: dayjs().subtract(2, 'day').format('D MMMM YYYY'),
+        },
+      };
+
+      setNotificationBannerData([notification], 'url');
+      expect(notification.showAlert).toBe(true);
+      expect(notification.needsResponse).toBe(true);
+    });
+
+    it('should show expired responseOptional Group Claims notification in banner with view link', () => {
+      const notification: SendNotificationTypeItem = {
+        id: '1',
+        value: {
+          sendNotificationSubject: [NotificationSubjects.GROUP_CLAIMS],
+          sendNotificationGroupClaims: NotificationSubjects.CONSIDERING_CLAIMS_TOGETHER,
+          sendNotificationResponseTribunal: ResponseRequired.YES,
+          sendNotificationSelectParties: Parties.CLAIMANT_ONLY,
+          sendNotificationNotify: Parties.CLAIMANT_ONLY,
+          notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+          date: dayjs().subtract(10, 'day').format('D MMMM YYYY'),
+        },
+      };
+
+      setNotificationBannerData([notification], 'url');
+      expect(notification.showAlert).toBe(true);
+      expect(notification.needsResponse).toBe(false);
+    });
   });
 
   describe('filterOutHearingOnlyNotifications', () => {
@@ -867,6 +949,20 @@ describe('Tribunal order or request Details helper', () => {
       };
       expect(anyResponseRequired(item)).toBe(false);
     });
+
+    it('should return false for Group Claims notification when only respondent must respond', () => {
+      const item = {
+        id: '1',
+        value: {
+          sendNotificationGroupClaims: 'Considering claims together',
+          sendNotificationResponseTribunal: 'Yes - view document for details',
+          sendNotificationSelectParties: Parties.RESPONDENT_ONLY,
+          notificationState: HubLinkStatus.NOT_VIEWED,
+          date: dayjs().subtract(2, 'day').format('D MMMM YYYY'),
+        },
+      };
+      expect(anyResponseRequired(item)).toBe(false);
+    });
   });
 
   describe('isGroupClaimsResponseExpired', () => {
@@ -923,6 +1019,26 @@ describe('Tribunal order or request Details helper', () => {
         },
       };
       expect(isConsideringClaimsTogether(item)).toBe(false);
+    });
+  });
+
+  describe('getTribunalOrderOrRequestDetails for Considering claims together', () => {
+    it('should display Optional - View document for details when response is yes', () => {
+      const item: SendNotificationTypeItem = {
+        id: 'cct-1',
+        value: {
+          date: '3 December 2026',
+          sendNotificationSubject: [NotificationSubjects.GROUP_CLAIMS],
+          sendNotificationGroupClaims: NotificationSubjects.CONSIDERING_CLAIMS_TOGETHER,
+          sendNotificationResponseTribunal: ResponseRequired.YES,
+          sendNotificationSelectParties: Parties.CLAIMANT_ONLY,
+          sendNotificationNotify: Parties.CLAIMANT_ONLY,
+        },
+      };
+
+      const rows = getTribunalOrderOrRequestDetails(translations, item, req.url);
+      const responseDueRow = rows.find(row => row.key.text === 'Response due');
+      expect(responseDueRow?.value).toEqual({ text: 'Optional - View document for details' });
     });
   });
 });

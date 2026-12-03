@@ -1,6 +1,7 @@
 import { nextTick } from 'process';
 
 import axios, { AxiosResponse } from 'axios';
+import dayjs from 'dayjs';
 
 import { Form } from '../../../../main/components/form/form';
 import {
@@ -31,7 +32,7 @@ import {
 import { CaseApiDataResponse } from '../../../../main/definitions/api/caseApiResponse';
 import { DocumentUploadResponse } from '../../../../main/definitions/api/documentApiResponse';
 import { CaseTypeId, StillWorking, YesOrNo } from '../../../../main/definitions/case';
-import { PageUrls, languages } from '../../../../main/definitions/constants';
+import { NotificationSubjects, PageUrls, languages } from '../../../../main/definitions/constants';
 import { CaseState, sectionStatus } from '../../../../main/definitions/definition';
 import { HubLinkStatus } from '../../../../main/definitions/hub';
 import * as CaseService from '../../../../main/services/CaseService';
@@ -717,6 +718,42 @@ describe('update sendNotification state', () => {
     updateSendNotificationState(req, mockLogger);
     await new Promise(nextTick);
     expect(mockLogger.error).toHaveBeenCalledWith('test error');
+  });
+
+  it('should keep responseOptional state unchanged in session', async () => {
+    caseApi.updateSendNotificationState = jest.fn().mockResolvedValueOnce({} as AxiosResponse<CaseApiDataResponse>);
+    const req = mockRequest({ session: mockSession([], [], []) });
+    req.session.userCase.selectedRequestOrOrder = {
+      id: 'group-1',
+      value: {
+        sendNotificationSubject: [NotificationSubjects.GROUP_CLAIMS],
+        sendNotificationGroupClaims: NotificationSubjects.CONSIDERING_CLAIMS_TOGETHER,
+        notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
+        date: dayjs().subtract(2, 'day').format('D MMMM YYYY'),
+      },
+    };
+
+    await updateSendNotificationState(req, mockLogger);
+
+    expect(req.session.userCase.selectedRequestOrOrder.value.notificationState).toBe(HubLinkStatus.RESPONSE_OPTIONAL);
+  });
+
+  it('should mark notViewedYet notification as viewed in session', async () => {
+    caseApi.updateSendNotificationState = jest.fn().mockResolvedValueOnce({} as AxiosResponse<CaseApiDataResponse>);
+    const req = mockRequest({ session: mockSession([], [], []) });
+    req.session.userCase.selectedRequestOrOrder = {
+      id: 'group-3',
+      value: {
+        sendNotificationSubject: [NotificationSubjects.GROUP_CLAIMS],
+        sendNotificationGroupClaims: NotificationSubjects.CONSIDERING_CLAIMS_TOGETHER,
+        notificationState: HubLinkStatus.NOT_VIEWED,
+        date: dayjs().format('D MMMM YYYY'),
+      },
+    };
+
+    await updateSendNotificationState(req, mockLogger);
+
+    expect(req.session.userCase.selectedRequestOrOrder.value.notificationState).toBe(HubLinkStatus.VIEWED);
   });
 });
 

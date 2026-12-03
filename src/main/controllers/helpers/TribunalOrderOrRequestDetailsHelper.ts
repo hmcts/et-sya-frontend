@@ -68,9 +68,11 @@ export const getTribunalOrderOrRequestDetails = (
   }
 
   if (item.value.sendNotificationResponseTribunal) {
-    respondentRequestOrOrderDetails.push(
-      addSummaryRow(translations.responseDue, translations[item.value.sendNotificationResponseTribunal])
-    );
+    const responseDueValue =
+      isConsideringClaimsTogether(item) && item.value.sendNotificationResponseTribunal === ResponseRequired.YES
+        ? translations.optionalViewDocumentForDetails
+        : translations[item.value.sendNotificationResponseTribunal];
+    respondentRequestOrOrderDetails.push(addSummaryRow(translations.responseDue, responseDueValue));
     if (
       item.value.sendNotificationResponseTribunal.startsWith(YesOrNo.YES) &&
       item.value.sendNotificationSelectParties
@@ -186,7 +188,8 @@ function isActionableNotification(notification: SendNotificationTypeItem): boole
   }
   if (
     notification.value.notificationState === HubLinkStatus.NOT_VIEWED ||
-    notification.value.notificationState === HubLinkStatus.NOT_STARTED_YET
+    notification.value.notificationState === HubLinkStatus.NOT_STARTED_YET ||
+    notification.value.notificationState === HubLinkStatus.RESPONSE_OPTIONAL
   ) {
     return true;
   }
@@ -245,7 +248,10 @@ export const anyResponseRequired = (sendNotification: SendNotificationTypeItem):
     if (val.respondCollection?.some(r => r.value.from === Applicant.CLAIMANT)) {
       return false;
     }
-    if (val.sendNotificationResponseTribunal !== ResponseRequired.YES) {
+    if (
+      val.sendNotificationResponseTribunal !== ResponseRequired.YES ||
+      val.sendNotificationSelectParties === Parties.RESPONDENT_ONLY
+    ) {
       return false;
     }
     return !isGroupClaimsResponseExpired(sendNotification);
@@ -256,18 +262,6 @@ export const anyResponseRequired = (sendNotification: SendNotificationTypeItem):
   }
   return !!val.respondNotificationTypeCollection?.some(
     response => response.value?.isClaimantResponseDue === YesOrNo.YES
-  );
-};
-
-export const isResponseOptionalNotification = (sendNotification: SendNotificationTypeItem): boolean => {
-  const val = sendNotification?.value;
-  if (!val) {
-    return false;
-  }
-  return (
-    isGroupClaimsNotification(sendNotification) &&
-    isConsideringClaimsTogether(sendNotification) &&
-    anyResponseRequired(sendNotification)
   );
 };
 
@@ -306,10 +300,10 @@ export const activateTribunalOrdersAndRequestsLink = async (
     userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.NOT_VIEWED;
   } else if (notices.some(item => item.value.notificationState === HubLinkStatus.STORED)) {
     userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.STORED;
+  } else if (notices.some(item => item.value.notificationState === HubLinkStatus.RESPONSE_OPTIONAL)) {
+    userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.RESPONSE_OPTIONAL;
   } else if (notices.some(item => item.value.notificationState === HubLinkStatus.SUBMITTED)) {
     userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.SUBMITTED;
-  } else if (notices.some(item => isResponseOptionalNotification(item))) {
-    userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.RESPONSE_OPTIONAL;
   } else if (notices.some(item => item.value.notificationState === HubLinkStatus.VIEWED)) {
     userCase.hubLinksStatuses[HubLinkNames.TribunalOrders] = HubLinkStatus.VIEWED;
   }

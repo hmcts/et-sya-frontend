@@ -171,7 +171,8 @@ export const shouldShowConsideringClaimsTogetherAlert = (notifications: SendNoti
       isConsideringClaimsTogether(it) &&
       it.value?.sendNotificationNotify !== Parties.RESPONDENT_ONLY &&
       it.value?.notificationState !== HubLinkStatus.VIEWED &&
-      it.value?.notificationState !== HubLinkStatus.SUBMITTED
+      it.value?.notificationState !== HubLinkStatus.SUBMITTED &&
+      it.value?.notificationState !== HubLinkStatus.STORED
   );
 };
 

@@ -18,7 +18,7 @@ export default class GuidanceController {
     const userCase = req.session?.userCase;
     const languageParam = getLanguageParam(req.url);
     const returnUrl = userCase?.id
-      ? `${PageUrls.CITIZEN_HUB}/${userCase.id}${languageParam}`
+      ? `${PageUrls.CITIZEN_HUB_BASE}${userCase.id}${languageParam}`
       : `${PageUrls.CLAIM_STEPS}${languageParam}`;
 
     res.render(Views.MULTIPLE_GUIDANCE, {
