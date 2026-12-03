@@ -19,6 +19,7 @@
   "respond": "Respond",
   "tribunal": "Tribunal",
   "Yes - view document for details": "Yes - view document for details",
+  "optionalViewDocumentForDetails": "Optional - View document for details",
   "Caseworker": "Caseworker",
   "Claimant": "Claimant",
   "Respondent": "Respondent",
@@ -33,6 +34,7 @@
   "notificationSubject": "Notification subject",
   "notificationType": "Notification type",
   "Considering claims together": "Considering claims together",
+  "You're now part of a group claim": "You're now part of a group claim",
   "partOfGroupClaim": "You're now part of a group claim",
   "groupClaims": "Group claims",
   "groupClaimMadeBy": "Group claim notification made by"

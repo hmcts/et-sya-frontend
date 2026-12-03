@@ -207,7 +207,7 @@ describe('Tribunal Notifications Helper', () => {
       ]);
     });
 
-    it('should populate Group Claims Considering claims together notification as Response optional when within response window', async () => {
+    it('should populate Group Claims Considering claims together notification as Response optional when notificationState is responseOptional', async () => {
       const req = mockRequestWithTranslation({}, translationJsons);
       req.session.userCase.sendNotificationCollection = [
         {
@@ -218,7 +218,7 @@ describe('Tribunal Notifications Helper', () => {
             sendNotificationGroupClaims: 'Considering claims together',
             sendNotificationResponseTribunal: 'Yes - view document for details',
             sendNotificationNotify: 'Both parties',
-            notificationState: 'viewed',
+            notificationState: HubLinkStatus.RESPONSE_OPTIONAL,
           },
         },
       ];
@@ -227,7 +227,27 @@ describe('Tribunal Notifications Helper', () => {
       expect(populatedNotification[0].statusColor).toEqual('--blue');
     });
 
-    it('should populate Group Claims Considering claims together notification with standard status when expired', async () => {
+    it('should populate Group Claims Considering claims together notification as Not viewed yet when notificationState is notViewedYet', async () => {
+      const req = mockRequestWithTranslation({}, translationJsons);
+      req.session.userCase.sendNotificationCollection = [
+        {
+          id: 'group-claim-2',
+          value: {
+            date: dayjs().subtract(2, 'day').format('D MMMM YYYY'),
+            sendNotificationTitle: 'Considering claims together',
+            sendNotificationGroupClaims: 'Considering claims together',
+            sendNotificationResponseTribunal: 'No',
+            sendNotificationNotify: 'Claimant only',
+            notificationState: HubLinkStatus.NOT_VIEWED,
+          },
+        },
+      ];
+      const populatedNotification = await getSendNotifications(req);
+      expect(populatedNotification[0].displayStatus).toEqual('Not viewed yet');
+      expect(populatedNotification[0].statusColor).toEqual('--red');
+    });
+
+    it('should populate Group Claims Considering claims together notification with standard status when viewed', async () => {
       const req = mockRequestWithTranslation({}, translationJsons);
       req.session.userCase.sendNotificationCollection = [
         {

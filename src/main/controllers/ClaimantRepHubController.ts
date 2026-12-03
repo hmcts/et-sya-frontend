@@ -30,6 +30,7 @@ import {
   getStoredPendingBannerList,
   shouldHubLinkBeClickable,
   shouldShowClaimantTribunalResponseReceived,
+  shouldShowConsideringClaimsTogetherAlert,
   shouldShowJudgmentReceived,
   shouldShowRejectionAlert,
   shouldShowRespondentAcknowledgement,
@@ -263,6 +264,13 @@ export default class ClaimantRepHubController {
       showEmailChangedNote,
       loginEmail,
       claimantRepresentedByOrganisation,
+      showConsideringClaimsTogetherAlert: shouldShowConsideringClaimsTogetherAlert(
+        userCase?.sendNotificationCollection
+      ),
+      notificationsNotViewedCount: generalNotifications?.filter(item => item.showAlert)?.length || 0,
+      hasResponseRequiredNotification:
+        generalNotifications?.some(item => item.showAlert && item.needsResponse && !item.isConsideringClaimsTogether) ||
+        false,
     });
   };
 }
