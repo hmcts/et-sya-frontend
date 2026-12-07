@@ -111,7 +111,7 @@
     "@stryker-mutator/jest-runner": "^9.3.0",
     "@swc/core": "^1.3.76",
     "@swc/helpers": "^0.5.1",
-    "@swc/jest": "0.2.36",
+    "@swc/jest": "0.2.39",
     "@types/chai-as-promised": "^8.0.0",
     "@types/git-rev-sync": "2.0.2",
     "@types/jest": "^29.5.1",
@@ -172,7 +172,7 @@
     "@faker-js/faker": "^5.5.3 || ^8.0.0 || ^9.0.0 || ^10.0.0"
   },
   "resolutions": {
-    "@swc/core": "1.8.0",
+    "@swc/core": "1.16.30",
     "@types/express-serve-static-core": "5.0.6",
     "@types/qs": "6.9.18",
     "axios": "1.15.0",
