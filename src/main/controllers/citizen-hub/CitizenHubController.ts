@@ -249,6 +249,9 @@ export default class CitizenHubController {
       isGroupClaim: userCase?.caseType === CaseType.MULTIPLE || userCase?.multipleFlag === YesOrNo.YES,
       isLeadClaimant: userCase?.leadClaimant === YesOrNo.YES,
       notificationsNotViewedCount: generalNotifications?.filter(item => item.showAlert)?.length || 0,
+      hasResponseRequiredNotification:
+        generalNotifications?.some(item => item.showAlert && item.needsResponse && !item.isConsideringClaimsTogether) ||
+        false,
       isClaimantRepresentedByNonHmctsRepresentative: showAboutYouForNonHmctsRep,
       yourSupportSaveError: consumeYourSupportSaveError(req),
     });

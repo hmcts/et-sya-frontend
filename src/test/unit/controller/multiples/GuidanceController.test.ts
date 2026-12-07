@@ -41,7 +41,7 @@ describe('Guidance controller', () => {
     expect(response.render).toHaveBeenCalledWith(
       Views.MULTIPLE_GUIDANCE,
       expect.objectContaining({
-        returnUrl: `${PageUrls.CITIZEN_HUB}/12345?lng=en`,
+        returnUrl: `${PageUrls.CITIZEN_HUB_BASE}12345?lng=en`,
       })
     );
   });
