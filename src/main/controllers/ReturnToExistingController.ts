@@ -67,7 +67,6 @@ export default class ReturnToExistingController {
                   {
                     name: 'submittedClaimOption',
                     label: (l: AnyRecord): string => l.submittedSubOptionText2,
-                    hint: (l: AnyRecord): string => l.submittedSubOptionHint2,
                     value: ReturnToExistingOption.CLAIM_BUT_NO_ACCOUNT,
                   },
                 ],
