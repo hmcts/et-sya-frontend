@@ -8,7 +8,6 @@
   "submittedHeading": "Dychwelyd i hawliad a gyflwynwyd",
   "submittedIntro": "Gallwch ddychwelyd i hawliad a gyflwynwyd drwy ddefnyddio:",
   "submittedBullet1": "manylion y cyfrif a ddefnyddiwyd gennych pan wnaethoch gyflwyno'r hawliad",
-  "submittedBullet2": "creu cyfrif. Gallwch ond cael mynediad i'r hawliad os yw rhif yr achos yn dechrau gyda 6 neu 8",
   "p2": "Pa fath o hawliad ydych chi eisiau dychwelyd ato?",
   "optionText1": "Rwyf am ddychwelyd at hawliad drafft",
   "optionText2": "Rwyf am gael mynediad at hawliad a gyflwynwyd neu ddychwelyd iddo",
@@ -17,7 +16,6 @@
   "draftSubOptionText2": "Mae gennyf rif cadw a dychwelyd",
   "submittedSubOptionText1": "Mae gennyf gyfrif tribiwnlys cyflogaeth",
   "submittedSubOptionText2": "Mae gennyf hawliad ond nid oes gennyf gyfrif tribiwnlys cyflogaeth",
-  "submittedSubOptionHint2": "Byddwch yn gallu creu cyfrif a chael mynediad i'r hawliad os yw rhif yr achos yn dechrau gyda 6 neu 8",
   "errors": {
     "returnToExisting": {
       "required": "Dewiswch pa fath o hawliad ydych chi eisiau dychwelyd ato?"
