@@ -9,6 +9,9 @@ import * as CuiService from '../../../main/services/CuiService';
 import { mockRequest } from '../mocks/mockRequest';
 import { mockResponse } from '../mocks/mockResponse';
 
+const CASE_ID = '1234567890123456';
+const EN = languages.ENGLISH_URL_PARAMETER;
+
 const handleUpdateDraftCaseMock = jest
   .spyOn(CaseHelper, 'handleUpdateDraftCase')
   .mockImplementation(() => Promise.resolve());
@@ -106,7 +109,7 @@ describe('Your Support Controller', () => {
 
     await controller.get(req, res);
 
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.REASONABLE_ADJUSTMENTS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.REASONABLE_ADJUSTMENTS + EN);
   });
 
   describe.each(['get', 'post', 'redirectToCuiJourney', 'callback', 'confirmation', 'submittedConfirmation'] as const)(
@@ -116,7 +119,7 @@ describe('Your Support Controller', () => {
         {
           name: 'England and Wales draft claim',
           caseTypeId: CaseTypeId.ENGLAND_WALES,
-          id: '1234',
+          id: CASE_ID,
           state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
           represented: YesOrNo.NO,
           languageParam: languages.ENGLISH_URL_PARAMETER,
@@ -125,7 +128,7 @@ describe('Your Support Controller', () => {
         {
           name: 'represented Scotland draft claim in Welsh',
           caseTypeId: CaseTypeId.SCOTLAND,
-          id: '1234',
+          id: CASE_ID,
           state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
           represented: YesOrNo.YES,
           languageParam: languages.WELSH_URL_PARAMETER,
@@ -134,20 +137,20 @@ describe('Your Support Controller', () => {
         {
           name: 'England and Wales submitted case',
           caseTypeId: CaseTypeId.ENGLAND_WALES,
-          id: '1234',
+          id: CASE_ID,
           state: CaseState.SUBMITTED,
           represented: YesOrNo.NO,
           languageParam: languages.ENGLISH_URL_PARAMETER,
-          redirectUrl: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+          redirectUrl: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}`,
         },
         {
           name: 'Scotland submitted case in Welsh',
           caseTypeId: CaseTypeId.SCOTLAND,
-          id: '1234',
+          id: CASE_ID,
           state: CaseState.SUBMITTED,
           represented: YesOrNo.YES,
           languageParam: languages.WELSH_URL_PARAMETER,
-          redirectUrl: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+          redirectUrl: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}`,
         },
         {
           name: 'missing case',
@@ -155,7 +158,7 @@ describe('Your Support Controller', () => {
           id: undefined,
           state: undefined,
           represented: YesOrNo.NO,
-          languageParam: '',
+          languageParam: languages.ENGLISH_URL_PARAMETER,
           redirectUrl: PageUrls.CLAIMANT_APPLICATIONS,
         },
       ])('should preserve the existing redirect for a $name without fetching or saving CUI data', async caseData => {
@@ -214,11 +217,11 @@ describe('Your Support Controller', () => {
 
     await controller.get(req, res);
 
-    expect(req.session.returnUrl).toBe(PageUrls.CLAIM_STEPS);
+    expect(req.session.returnUrl).toBe(PageUrls.CLAIM_STEPS + EN);
     expect(res.render).toHaveBeenCalledWith(
       'your-support',
       expect.objectContaining({
-        cancelLink: PageUrls.CLAIM_STEPS,
+        cancelLink: PageUrls.CLAIM_STEPS + EN,
       })
     );
   });
@@ -248,7 +251,7 @@ describe('Your Support Controller', () => {
     const controller = new YourSupportController();
     const req = mockRequest({
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -260,7 +263,7 @@ describe('Your Support Controller', () => {
     expect(res.render).toHaveBeenCalledWith(
       'your-support',
       expect.objectContaining({
-        cancelLink: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+        cancelLink: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`,
         showNoSupport: false,
       })
     );
@@ -278,7 +281,7 @@ describe('Your Support Controller', () => {
 
     await controller.get(req, res);
 
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIMANT_APPLICATIONS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIMANT_APPLICATIONS + EN);
   });
 
   it('should redirect to claimant applications when support is posted without an accessible case', async () => {
@@ -294,7 +297,7 @@ describe('Your Support Controller', () => {
 
     await controller.post(req, res);
 
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIMANT_APPLICATIONS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIMANT_APPLICATIONS + EN);
   });
 
   it('should redirect to personal details check when no support is selected for a draft claim', async () => {
@@ -308,7 +311,7 @@ describe('Your Support Controller', () => {
     await controller.post(req, res);
 
     expect(handleUpdateDraftCaseMock).toHaveBeenCalled();
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.PERSONAL_DETAILS_CHECK);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.PERSONAL_DETAILS_CHECK + EN);
   });
 
   it('should redirect to the return url when support is changed from check your answers', async () => {
@@ -337,7 +340,7 @@ describe('Your Support Controller', () => {
     await controller.post(req, res);
 
     expect(req.session.errors).toEqual([{ propertyName: 'reasonableAdjustments', errorType: 'required' }]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT + EN);
   });
 
   it('should redirect home when CUI starts without returning a journey url', async () => {
@@ -350,7 +353,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       body: { reasonableAdjustments: YesOrNo.YES },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -373,7 +376,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       body: { reasonableAdjustments: YesOrNo.YES },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -384,7 +387,7 @@ describe('Your Support Controller', () => {
     await controller.post(req, res);
 
     expect(req.session.errors).toEqual([{ propertyName: 'yourSupportRedirect', errorType: 'required' }]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT + EN);
   });
 
   it('should only send CUI-supported existing flag fields when starting a submitted support journey', async () => {
@@ -431,7 +434,7 @@ describe('Your Support Controller', () => {
             },
           ],
         } as unknown as CaseFlags,
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -503,7 +506,7 @@ describe('Your Support Controller', () => {
           details: [],
         },
         firstName: 'Jane',
-        id: '1234',
+        id: CASE_ID,
         lastName: 'Current',
         state: CaseState.SUBMITTED,
       },
@@ -535,7 +538,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: claimantExternalFlags,
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -544,7 +547,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -561,7 +564,7 @@ describe('Your Support Controller', () => {
       ...claimantExternalFlags,
       details: [getCcdSupportFlag()],
     });
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION + EN);
     expect(req.session.yourSupportSaveError).toBeUndefined();
   });
 
@@ -575,7 +578,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: claimantExternalFlags,
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -584,7 +587,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -601,7 +604,7 @@ describe('Your Support Controller', () => {
       ...claimantExternalFlags,
       details: [getCcdSupportFlag()],
     });
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION + EN);
     expect(req.session.yourSupportSaveError).toBeUndefined();
   });
 
@@ -624,7 +627,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [],
@@ -640,7 +643,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       userCase: {
         claimantExternalFlags: existingFlags,
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
       session: {
@@ -689,7 +692,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [],
@@ -706,7 +709,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       userCase: {
         claimantExternalFlags: existingFlags,
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -727,7 +730,7 @@ describe('Your Support Controller', () => {
         },
       },
     ]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION + EN);
   });
 
   it('should save supplied flag changes with replacement flags', async () => {
@@ -766,7 +769,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         partyName: 'Jane Doe',
         roleOnCase: 'Claimant',
@@ -784,7 +787,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       userCase: {
         claimantExternalFlags: existingFlags,
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -812,7 +815,7 @@ describe('Your Support Controller', () => {
         },
       },
     ]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION + EN);
   });
 
   it('should append replacement flags without overwriting existing flag nodes', async () => {
@@ -837,7 +840,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [replacementFlag],
@@ -853,7 +856,7 @@ describe('Your Support Controller', () => {
           roleOnCase: 'Claimant',
           details: [existingFlag],
         },
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -874,7 +877,7 @@ describe('Your Support Controller', () => {
         },
       },
     ]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION + EN);
   });
 
   it('should replace existing flags that have the same id as a replacement flag', async () => {
@@ -901,7 +904,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [replacementFlag],
@@ -917,7 +920,7 @@ describe('Your Support Controller', () => {
           roleOnCase: 'Claimant',
           details: [existingFlag],
         },
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -937,7 +940,7 @@ describe('Your Support Controller', () => {
         },
       },
     ]);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.YOUR_SUPPORT_CONFIRMATION + EN);
   });
 
   it('should return to the claim steps list without saving flags when a draft CUI journey is cancelled', async () => {
@@ -945,7 +948,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'cancel',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -957,7 +960,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { returnUrl: PageUrls.CHECK_ANSWERS, yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -972,7 +975,7 @@ describe('Your Support Controller', () => {
     expect(handleUpdateSubmittedCaseFlagsMock).not.toHaveBeenCalled();
     expect(req.session.returnUrl).toBeUndefined();
     expect(req.session.yourSupportSaveError).toBeUndefined();
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS + EN);
   });
 
   it('should return to the represented claimant list when a represented draft CUI journey is cancelled', async () => {
@@ -980,7 +983,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'cancel',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: undefined,
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -989,7 +992,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
         claimantRepresentedQuestion: YesOrNo.YES,
       },
@@ -1004,7 +1007,7 @@ describe('Your Support Controller', () => {
     expect(handleUpdateDraftCaseMock).not.toHaveBeenCalled();
     expect(handleUpdateSubmittedCaseFlagsMock).not.toHaveBeenCalled();
     expect(req.session.yourSupportSaveError).toBeUndefined();
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS_NON_HMCTS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS_NON_HMCTS + EN);
   });
 
   it('should return to the citizen hub without saving flags when a submitted CUI journey is cancelled', async () => {
@@ -1012,7 +1015,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'cancel',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: undefined,
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -1021,7 +1024,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { returnUrl: PageUrls.CHECK_ANSWERS, yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -1036,7 +1039,7 @@ describe('Your Support Controller', () => {
     expect(handleUpdateSubmittedCaseFlagsMock).not.toHaveBeenCalled();
     expect(req.session.returnUrl).toBeUndefined();
     expect(req.session.yourSupportSaveError).toBeUndefined();
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CITIZEN_HUB.replace(':caseId', '1234'));
+    expect(res.redirect).toHaveBeenCalledWith(`${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`);
   });
 
   it('should return to claim steps when CUI journey correlation does not match the case', async () => {
@@ -1056,7 +1059,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { returnUrl: PageUrls.CHECK_ANSWERS },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -1071,7 +1074,7 @@ describe('Your Support Controller', () => {
     expect(handleUpdateSubmittedCaseFlagsMock).not.toHaveBeenCalled();
     expect(req.session.returnUrl).toBeUndefined();
     expect(req.session.yourSupportSaveError).toBe(true);
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS);
+    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CLAIM_STEPS + EN);
   });
 
   it.each([
@@ -1080,7 +1083,7 @@ describe('Your Support Controller', () => {
       state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       represented: YesOrNo.NO,
       languageParam: '',
-      redirectUrl: PageUrls.CLAIM_STEPS,
+      redirectUrl: PageUrls.CLAIM_STEPS + EN,
     },
     {
       name: 'represented draft claim in Welsh',
@@ -1094,7 +1097,7 @@ describe('Your Support Controller', () => {
       state: CaseState.SUBMITTED,
       represented: YesOrNo.NO,
       languageParam: '',
-      redirectUrl: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+      redirectUrl: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`,
     },
   ])('should return to the list page for a $name when CUI data retrieval fails', async caseData => {
     const getOneTimeToken = jest.fn();
@@ -1105,7 +1108,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { returnUrl: PageUrls.CHECK_ANSWERS },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: caseData.state,
         claimantRepresentedQuestion: caseData.represented,
         claimantExternalFlags: originalFlags,
@@ -1130,11 +1133,11 @@ describe('Your Support Controller', () => {
   it.each([
     {
       name: 'draft claim',
-      id: '1234',
+      id: CASE_ID,
       state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
-      redirectUrl: PageUrls.CLAIM_STEPS,
+      redirectUrl: PageUrls.CLAIM_STEPS + EN,
     },
-    { name: 'missing case', id: undefined, state: undefined, redirectUrl: PageUrls.CLAIMANT_APPLICATIONS },
+    { name: 'missing case', id: undefined, state: undefined, redirectUrl: PageUrls.CLAIMANT_APPLICATIONS + EN },
   ])('should return to the list page for a $name when the feature check throws', async caseData => {
     jest.spyOn(CuiYourSupportFeatureModule, 'getCuiYourSupportFeature').mockReturnValue({
       isEnabled: jest.fn().mockRejectedValue(new Error('Feature check unavailable')),
@@ -1162,7 +1165,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: undefined,
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -1171,7 +1174,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { yourSupportSaveError: true },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -1185,7 +1188,7 @@ describe('Your Support Controller', () => {
     expect(handleUpdateDraftCaseMock).not.toHaveBeenCalled();
     expect(handleUpdateSubmittedCaseFlagsMock).not.toHaveBeenCalled();
     expect(req.session.yourSupportSaveError).toBeUndefined();
-    expect(res.redirect).toHaveBeenCalledWith(PageUrls.CITIZEN_HUB.replace(':caseId', '1234'));
+    expect(res.redirect).toHaveBeenCalledWith(`${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`);
   });
 
   it('should redirect back to claim steps when replacement flags cannot be saved to a draft case', async () => {
@@ -1197,7 +1200,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1208,7 +1211,7 @@ describe('Your Support Controller', () => {
     const controller = new YourSupportController({ getOneTimeToken, getToken });
     const req = mockRequest({
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
         claimantExternalFlags: {
           roleOnCase: 'Claimant',
@@ -1237,13 +1240,13 @@ describe('Your Support Controller', () => {
       name: 'represented draft claim',
       state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       represented: YesOrNo.YES,
-      redirectUrl: PageUrls.CLAIM_STEPS_NON_HMCTS,
+      redirectUrl: PageUrls.CLAIM_STEPS_NON_HMCTS + EN,
     },
     {
       name: 'submitted case',
       state: CaseState.SUBMITTED,
       represented: YesOrNo.NO,
-      redirectUrl: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+      redirectUrl: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`,
     },
   ])('should restore support flags and return to the list page for a $name when saving throws', async caseData => {
     const updateCaseMock =
@@ -1255,7 +1258,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: { roleOnCase: 'Claimant', details: [getSupportFlag()] },
     });
     jest.spyOn(CuiService, 'getCuiService').mockReturnValue({ getJourneyData } as unknown as CuiService.CUIClient);
@@ -1263,7 +1266,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       session: { returnUrl: PageUrls.CHECK_ANSWERS },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: caseData.state,
         claimantRepresentedQuestion: caseData.represented,
         claimantExternalFlags: originalFlags,
@@ -1287,7 +1290,7 @@ describe('Your Support Controller', () => {
     const controller = new YourSupportController();
     const req = mockRequest({
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -1300,9 +1303,9 @@ describe('Your Support Controller', () => {
       'your-support-confirmation',
       expect.objectContaining({
         buttonText: confirmationTranslations.buttonText,
-        link: PageUrls.PERSONAL_DETAILS_CHECK,
+        link: PageUrls.PERSONAL_DETAILS_CHECK + EN,
         saveForLater: confirmationTranslations.saveForLater,
-        saveForLaterLink: PageUrls.CLAIM_SAVED,
+        saveForLaterLink: PageUrls.CLAIM_SAVED + EN,
       })
     );
   });
@@ -1314,7 +1317,7 @@ describe('Your Support Controller', () => {
         returnUrl: PageUrls.CLAIM_STEPS,
       },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -1336,7 +1339,7 @@ describe('Your Support Controller', () => {
     const controller = new YourSupportController();
     const req = mockRequest({
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.SUBMITTED,
       },
     });
@@ -1349,7 +1352,7 @@ describe('Your Support Controller', () => {
       'your-support-submitted-confirmation',
       expect.objectContaining({
         buttonText: submittedConfirmationTranslations.buttonText,
-        link: PageUrls.CITIZEN_HUB.replace(':caseId', '1234'),
+        link: `${PageUrls.CITIZEN_HUB_BASE}${CASE_ID}${EN}`,
       })
     );
   });
@@ -1359,7 +1362,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1371,7 +1374,7 @@ describe('Your Support Controller', () => {
     const req = mockRequest({
       userCase: {
         firstName: 'Jane',
-        id: '1234',
+        id: CASE_ID,
         lastName: 'Doe',
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
@@ -1395,7 +1398,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1412,7 +1415,7 @@ describe('Your Support Controller', () => {
           details: [],
         },
         firstName: 'Jane',
-        id: '1234',
+        id: CASE_ID,
         lastName: 'Current',
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
@@ -1432,7 +1435,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1453,7 +1456,7 @@ describe('Your Support Controller', () => {
         },
       },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -1472,7 +1475,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1483,7 +1486,7 @@ describe('Your Support Controller', () => {
     const controller = new YourSupportController({ getOneTimeToken, getToken });
     const req = mockRequest({
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });
@@ -1502,7 +1505,7 @@ describe('Your Support Controller', () => {
     const getToken = jest.fn().mockResolvedValue('s2s-token');
     const getJourneyData = jest.fn().mockResolvedValue({
       action: 'submit',
-      correlationId: '1234',
+      correlationId: CASE_ID,
       replacementFlags: {
         roleOnCase: 'Claimant',
         details: [getSupportFlag()],
@@ -1525,7 +1528,7 @@ describe('Your Support Controller', () => {
         },
       },
       userCase: {
-        id: '1234',
+        id: CASE_ID,
         state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
       },
     });

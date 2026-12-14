@@ -12,6 +12,8 @@ import {
   isReturnUrlIsCheckAnswers,
   returnNextPage,
   returnSafeCitizenHubUrl,
+  returnSafeClaimantRepAboutYouUrl,
+  returnSafeClaimantRepHubUrl,
   returnSafePageUrl,
   returnSafeRedirectUrl,
   returnSafeTransferredCaseUrl,
@@ -360,6 +362,60 @@ describe('Router Helpers - returnSafeCitizenHubUrl', () => {
     expect(returnSafeCitizenHubUrl('Infinity', req)).toBe(PageUrls.CLAIMANT_APPLICATIONS);
     expect(returnSafeCitizenHubUrl('12234', req)).toBe(PageUrls.CLAIMANT_APPLICATIONS);
     expect(returnSafeCitizenHubUrl('12345678901234567', req)).toBe(PageUrls.CLAIMANT_APPLICATIONS);
+  });
+});
+
+describe('Router Helpers - returnSafeClaimantRepAboutYouUrl', () => {
+  it('should build about-you url for numeric caseId', () => {
+    const req = mockRequest({});
+    req.url = PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', '1234567890123456') + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepAboutYouUrl('1234567890123456', req)).toBe(
+      `${PageUrls.CLAIMANT_REP_ABOUT_YOU_BASE}1234567890123456${languages.ENGLISH_URL_PARAMETER}`
+    );
+  });
+
+  it('should build about-you url when caseId is a number from the API', () => {
+    const req = mockRequest({});
+    req.url = PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', '1786637776090539') + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepAboutYouUrl(1786637776090539, req)).toBe(
+      `${PageUrls.CLAIMANT_REP_ABOUT_YOU_BASE}1786637776090539${languages.ENGLISH_URL_PARAMETER}`
+    );
+  });
+
+  it('should strip hyphenated 16-digit CCD case ids before embedding in the url', () => {
+    const req = mockRequest({});
+    req.url = PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', '1111222233334444') + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepAboutYouUrl('1111-2222-3333-4444', req)).toBe(
+      `${PageUrls.CLAIMANT_REP_ABOUT_YOU_BASE}1111222233334444${languages.ENGLISH_URL_PARAMETER}`
+    );
+  });
+
+  it('should fall back to claimant applications when caseId is not numeric', () => {
+    const req = mockRequest({});
+    req.url = '/claimant-rep-about-you/abc' + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepAboutYouUrl('abc', req)).toBe(PageUrls.CLAIMANT_APPLICATIONS);
+  });
+});
+
+describe('Router Helpers - returnSafeClaimantRepHubUrl', () => {
+  it('should build claimant-rep hub url for numeric caseId', () => {
+    const req = mockRequest({});
+    req.url = PageUrls.CLAIMANT_REP_HUB.replace(':caseId', '1234567890123456') + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepHubUrl('1234567890123456', req)).toBe(
+      `${PageUrls.CLAIMANT_REP_HUB_BASE}1234567890123456${languages.ENGLISH_URL_PARAMETER}`
+    );
+  });
+
+  it('should fall back to claimant applications when caseId is not numeric', () => {
+    const req = mockRequest({});
+    req.url = '/claimant-rep-hub/abc' + languages.ENGLISH_URL_PARAMETER;
+
+    expect(returnSafeClaimantRepHubUrl('abc', req)).toBe(PageUrls.CLAIMANT_APPLICATIONS);
   });
 });
 
