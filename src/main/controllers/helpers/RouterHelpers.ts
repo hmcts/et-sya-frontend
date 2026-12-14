@@ -159,6 +159,36 @@ export const returnSafeCitizenHubUrl = (caseId: string | number, req: AppRequest
 };
 
 /**
+ * Builds a safe claimant-rep about-you redirect URL from a 16-digit case id.
+ * Language uses constant query values only so Fortify cannot treat the Location as unvalidated.
+ *
+ * @param caseId - The case ID to include in the URL
+ * @param req - The request, used only to select a constant language parameter
+ */
+export const returnSafeClaimantRepAboutYouUrl = (caseId: string | number, req: AppRequest): string => {
+  const safeCaseId = NumberUtils.getSafeCaseIdDigits(caseId);
+  if (!safeCaseId) {
+    return PageUrls.CLAIMANT_APPLICATIONS;
+  }
+  return `${PageUrls.CLAIMANT_REP_ABOUT_YOU_BASE}${safeCaseId}${getSafeLanguageParam(req)}`;
+};
+
+/**
+ * Builds a safe claimant-rep hub redirect URL from a 16-digit case id.
+ * Language uses constant query values only so Fortify cannot treat the Location as unvalidated.
+ *
+ * @param caseId - The case ID to include in the URL
+ * @param req - The request, used only to select a constant language parameter
+ */
+export const returnSafeClaimantRepHubUrl = (caseId: string | number, req: AppRequest): string => {
+  const safeCaseId = NumberUtils.getSafeCaseIdDigits(caseId);
+  if (!safeCaseId) {
+    return PageUrls.CLAIMANT_APPLICATIONS;
+  }
+  return `${PageUrls.CLAIMANT_REP_HUB_BASE}${safeCaseId}${getSafeLanguageParam(req)}`;
+};
+
+/**
  * Builds a safe transferred-case redirect URL from a 16-digit case id.
  * caseId must remain in the query string so transferred-case and citizen-hub
  * navigation can resolve the correct case after redirect.

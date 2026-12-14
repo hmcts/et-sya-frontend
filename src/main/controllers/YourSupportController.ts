@@ -26,8 +26,7 @@ import { getServiceUrl } from './../utils/getServiceUrl';
 import { handleUpdateDraftCase, handleUpdateSubmittedCaseFlags, setUserCase } from './helpers/CaseHelpers';
 import { buildCuiFlagDetails, mergeClaimantExternalFlags } from './helpers/CuiFlagHelper';
 import { getPageContent } from './helpers/FormHelpers';
-import { setUrlLanguage } from './helpers/LanguageHelper';
-import { getClaimStepsUrl, getLanguageCode, returnValidUrl } from './helpers/RouterHelpers';
+import { getLanguageCode, returnSafeCitizenHubUrl, returnSafePageUrl, returnValidUrl } from './helpers/RouterHelpers';
 
 const logger = getLogger('YourSupportController');
 const CUI_MASTER_FLAG_CODE = 'RA0001';
@@ -133,7 +132,7 @@ export default class YourSupportController {
     } catch (error) {
       req.session.errors.push({ propertyName: YOUR_SUPPORT_REDIRECT_ERROR, errorType: 'required' });
       logger.error(`Error starting CUI journey: ${formatError(error)}`);
-      res.redirect(setUrlLanguage(req, PageUrls.YOUR_SUPPORT));
+      res.redirect(returnSafePageUrl(PageUrls.YOUR_SUPPORT, req));
     }
   };
 
@@ -198,7 +197,7 @@ export default class YourSupportController {
       TranslationKeys.YOUR_SUPPORT_CONFIRMATION,
       YOUR_SUPPORT_CONFIRMATION_TEMPLATE,
       link,
-      setUrlLanguage(req, PageUrls.CLAIM_SAVED)
+      returnSafePageUrl(PageUrls.CLAIM_SAVED, req)
     );
   };
 
@@ -225,7 +224,7 @@ export default class YourSupportController {
 
   private redirectWithRequiredSupportSelectionError(req: AppRequest, res: Response): void {
     req.session.errors = [{ propertyName: YOUR_SUPPORT_FIELD, errorType: 'required' }];
-    res.redirect(setUrlLanguage(req, PageUrls.YOUR_SUPPORT));
+    res.redirect(returnSafePageUrl(PageUrls.YOUR_SUPPORT, req));
   }
 
   private async updateDraftCaseIfNeeded(req: AppRequest): Promise<void> {
@@ -262,7 +261,7 @@ export default class YourSupportController {
 
   private setReturnUrlFromQuery(req: AppRequest): void {
     if (this.isDraftCase(req) && String(req.query?.redirect ?? '') === YOUR_SUPPORT_RETURN_TO_CLAIM_STEPS) {
-      req.session.returnUrl = setUrlLanguage(req, PageUrls[YOUR_SUPPORT_RETURN_TO_CLAIM_STEPS]);
+      req.session.returnUrl = returnSafePageUrl(PageUrls.CLAIM_STEPS, req);
     }
   }
 
@@ -381,15 +380,15 @@ export default class YourSupportController {
 
   private getUnavailableRedirectUrl(req: AppRequest, enabled: boolean): string {
     if (!enabled && this.isDraftCase(req)) {
-      return setUrlLanguage(req, PageUrls.REASONABLE_ADJUSTMENTS);
+      return returnSafePageUrl(PageUrls.REASONABLE_ADJUSTMENTS, req);
     }
 
     const userCase = req.session?.userCase;
     if (userCase?.id) {
-      return setUrlLanguage(req, PageUrls.CITIZEN_HUB.replace(':caseId', userCase.id));
+      return returnSafeCitizenHubUrl(userCase.id, req);
     }
 
-    return setUrlLanguage(req, PageUrls.CLAIMANT_APPLICATIONS);
+    return returnSafePageUrl(PageUrls.CLAIMANT_APPLICATIONS, req);
   }
 
   private getExitUrl(req: AppRequest, consumeReturnUrl = false): string {
@@ -404,35 +403,35 @@ export default class YourSupportController {
     const userCase = req.session?.userCase;
 
     if (userCase?.state === CaseState.AWAITING_SUBMISSION_TO_HMCTS) {
-      return setUrlLanguage(req, PageUrls.PERSONAL_DETAILS_CHECK);
+      return returnSafePageUrl(PageUrls.PERSONAL_DETAILS_CHECK, req);
     }
 
     if (userCase?.id) {
-      return setUrlLanguage(req, PageUrls.CITIZEN_HUB.replace(':caseId', userCase.id));
+      return returnSafeCitizenHubUrl(userCase.id, req);
     }
 
-    return setUrlLanguage(req, PageUrls.CLAIMANT_APPLICATIONS);
+    return returnSafePageUrl(PageUrls.CLAIMANT_APPLICATIONS, req);
   }
 
   private getListPageUrl(req: AppRequest): string {
     if (this.isDraftCase(req)) {
-      return setUrlLanguage(req, getClaimStepsUrl(req));
+      return req.session.userCase?.claimantRepresentedQuestion === YesOrNo.YES
+        ? returnSafePageUrl(PageUrls.CLAIM_STEPS_NON_HMCTS, req)
+        : returnSafePageUrl(PageUrls.CLAIM_STEPS, req);
     }
 
     const caseId = req.session?.userCase?.id;
     if (caseId) {
-      return setUrlLanguage(req, PageUrls.CITIZEN_HUB.replace(':caseId', caseId));
+      return returnSafeCitizenHubUrl(caseId, req);
     }
 
-    return setUrlLanguage(req, PageUrls.CLAIMANT_APPLICATIONS);
+    return returnSafePageUrl(PageUrls.CLAIMANT_APPLICATIONS, req);
   }
 
   private getCuiCompletionUrl(req: AppRequest): string {
-    const confirmationUrl = this.isDraftCase(req)
-      ? PageUrls.YOUR_SUPPORT_CONFIRMATION
-      : PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION;
-
-    return setUrlLanguage(req, confirmationUrl);
+    return this.isDraftCase(req)
+      ? returnSafePageUrl(PageUrls.YOUR_SUPPORT_CONFIRMATION, req)
+      : returnSafePageUrl(PageUrls.YOUR_SUPPORT_SUBMITTED_CONFIRMATION, req);
   }
 
   private renderConfirmation(

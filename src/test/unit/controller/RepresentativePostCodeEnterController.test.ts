@@ -1,6 +1,6 @@
 import RepresentativePostCodeEnterController from '../../../main/controllers/RepresentativePostCodeEnterController';
 import * as CaseHelper from '../../../main/controllers/helpers/CaseHelpers';
-import { PageUrls } from '../../../main/definitions/constants';
+import { PageUrls, languages } from '../../../main/definitions/constants';
 import { mockRequest } from '../mocks/mockRequest';
 import { mockResponse } from '../mocks/mockResponse';
 
@@ -78,7 +78,9 @@ describe('Representative PostCode Enter Controller', () => {
       await new RepresentativePostCodeEnterController().post(req, res);
 
       expect(updateSpy).not.toHaveBeenCalled();
-      expect(res.redirect).toHaveBeenCalledWith(PageUrls.REPRESENTATIVE_POSTCODE_SELECT);
+      expect(res.redirect).toHaveBeenCalledWith(
+        PageUrls.REPRESENTATIVE_POSTCODE_SELECT + languages.ENGLISH_URL_PARAMETER
+      );
     });
   });
 });
