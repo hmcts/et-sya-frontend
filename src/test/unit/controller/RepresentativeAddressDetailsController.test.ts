@@ -1,6 +1,6 @@
 import RepresentativeAddressDetailsController from '../../../main/controllers/RepresentativeAddressDetailsController';
 import * as CaseHelper from '../../../main/controllers/helpers/CaseHelpers';
-import { PageUrls } from '../../../main/definitions/constants';
+import { PageUrls, languages } from '../../../main/definitions/constants';
 import { mockRequest, mockRequestEmpty } from '../mocks/mockRequest';
 import { mockResponse } from '../mocks/mockResponse';
 
@@ -165,13 +165,16 @@ describe('Representative Address Details Controller', () => {
         repAddressPostcode: 'SW1A 1AA',
       };
       const controller = new RepresentativeAddressDetailsController();
-      const req = mockRequestEmpty({ body, userCase: { id: '1234' } });
-      req.session.repAboutYouCaseId = '1234';
+      const caseId = '1234567890123456';
+      const req = mockRequestEmpty({ body, userCase: { id: caseId } });
+      req.session.repAboutYouCaseId = caseId;
       const res = mockResponse();
 
       await controller.post(req, res);
 
-      expect(res.redirect).toHaveBeenCalledWith('/claimant-rep-about-you/1234');
+      expect(res.redirect).toHaveBeenCalledWith(
+        `${PageUrls.CLAIMANT_REP_ABOUT_YOU_BASE}${caseId}${languages.ENGLISH_URL_PARAMETER}`
+      );
     });
 
     it('should save the address fields to userCase', async () => {

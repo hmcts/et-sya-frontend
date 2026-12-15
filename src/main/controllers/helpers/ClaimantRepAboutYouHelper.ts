@@ -20,9 +20,8 @@ import {
 } from './ClaimantRepAnswersHelper';
 import { handleErrors, returnSessionErrors } from './ErrorHelpers';
 import { getPageContent } from './FormHelpers';
-import { setUrlLanguage } from './LanguageHelper';
 import { fillRepresentativeAddressFields } from './RespondentHelpers';
-import { getLanguageParam } from './RouterHelpers';
+import { returnSafeClaimantRepAboutYouUrl, returnSafePageUrl } from './RouterHelpers';
 
 const logger = getLogger('ClaimantRepAboutYouHelper');
 
@@ -48,13 +47,7 @@ export const getRepAboutYouPageContent = (
 };
 
 export const getClaimantRepAboutYouPageUrl = (caseId: string, req: AppRequest): string =>
-  PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', caseId) + getLanguageParam(req.url);
-
-export const getRepAboutYouReturnUrl = (req: AppRequest): string =>
-  PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(
-    ':caseId',
-    req.session.repAboutYouCaseId ?? req.params?.caseId ?? req.session.userCase?.id
-  );
+  returnSafeClaimantRepAboutYouUrl(caseId, req);
 
 /**
  * Applies the address the representative picked from a postcode lookup and reports whether one was
@@ -191,17 +184,20 @@ export const handleRepAboutYouPostLogic = async (
 
   req.session.errors = [];
 
+  const caseId = req.session.repAboutYouCaseId ?? req.params.caseId ?? req.session.userCase?.id;
+
   if (persistToApi) {
     await handleUpdateClaimantRepAboutYou(req, fieldLogger);
-    const caseId = req.session.repAboutYouCaseId ?? req.params.caseId ?? req.session.userCase?.id;
     req.session.repAboutYouCaseId = caseId;
-    if (req.session.userCase?.updateDraftCaseError) {
-      return res.redirect(setUrlLanguage(req, PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', caseId)));
-    }
-    redirectUrl = PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', caseId);
+    return res.redirect(returnSafeClaimantRepAboutYouUrl(caseId, req));
   }
 
-  return res.redirect(setUrlLanguage(req, redirectUrl));
+  // Whitelist only known-safe destinations so unvalidated redirectUrl cannot control Location
+  if (redirectUrl === PageUrls.REPRESENTATIVE_POSTCODE_SELECT) {
+    return res.redirect(returnSafePageUrl(PageUrls.REPRESENTATIVE_POSTCODE_SELECT, req));
+  }
+
+  return res.redirect(returnSafeClaimantRepAboutYouUrl(caseId, req));
 };
 
 export const handleRepAboutYouFieldPost = async (
@@ -210,7 +206,5 @@ export const handleRepAboutYouFieldPost = async (
   form: Form,
   fieldLogger: LoggerInstance
 ): Promise<void> => {
-  const caseId = req.session.repAboutYouCaseId ?? req.params.caseId ?? req.session.userCase?.id;
-  const redirectUrl = PageUrls.CLAIMANT_REP_ABOUT_YOU.replace(':caseId', caseId);
-  return handleRepAboutYouPostLogic(req, res, form, fieldLogger, redirectUrl, true);
+  return handleRepAboutYouPostLogic(req, res, form, fieldLogger, PageUrls.CLAIMANT_REP_ABOUT_YOU, true);
 };
