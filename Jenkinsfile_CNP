@@ -1,6 +1,6 @@
 #!groovy
 
-@Library("Infrastructure@2.12.2")
+@Library("Infrastructure@2.13.5")
 
 import uk.gov.hmcts.contino.AppPipelineDsl
 
@@ -15,7 +15,16 @@ def secrets = [
     'et-${env}': [
         secret('et-citizen-10-user-name', 'TEST_CASE_USERNAME'),
         secret('et-citizen-10-password', 'TEST_CASE_PASSWORD')
-    ]
+    ],
+    's2s-${env}':  [
+      secret('microservicekey-ccd-gw', 'MICROSERVICE_CCD_GW')
+    ],
+    'et-cos-${env}': [
+      secret('et-caseworker-5-username', 'ET_CASEWORKER_USER_NAME'),
+      secret('et-caseworker-5-password', 'ET_CASEWORKER_PASSWORD'),
+      secret('et-ccd-api-user-name','ET_CCD_API_USER_NAME'),
+      secret('et-ccd-api-password','ET_CCD_API_PASSWORD')
+    ],
 ]
 
 static LinkedHashMap<String, Object> secret(String secretName, String envVar) {
@@ -36,7 +45,9 @@ withPipeline(type, product, component) {
   /*=====================================================
   Dynatrace and Performance Configuration
   =======================================================*/
-  enablePerformanceTestStages(timeout: 10, perfTestEnvironments: ['preview','aat','perftest'])
+  // Dynatrace and Gatling stages run against AAT and perftest only, not PR previews,
+  // where they added ~4 minutes to every PR build.
+  enablePerformanceTestStages(timeout: 10, perfTestEnvironments: ['aat','perftest'])
   enableGatlingLoadTests([
     repo: 'https://github.com/hmcts/performance-testing.git',
     branch: 'add-et-tests',
@@ -50,6 +61,7 @@ withPipeline(type, product, component) {
 
   afterAlways('smoketest:aat') {
      env.IN_TEST = 'true'
+    env.RUNNING_ENV = 'aat'
      publishHTML([
                     allowMissing         : true,
                     alwaysLinkToLastBuild: true,
@@ -60,7 +72,9 @@ withPipeline(type, product, component) {
             ])
       steps.archiveArtifacts allowEmptyArchive: true, artifacts: 'playwright-report/**'
       stage('Accessibility') {
+        withEnv(['ENABLE_ACCESSIBILITY_AUDIT=true']) {
           yarnBuilder.yarn('test:accessibility')
+        }
           publishHTML([
               allowMissing         : true,
               alwaysLinkToLastBuild: true,
@@ -101,7 +115,9 @@ withPipeline(type, product, component) {
             ])
     steps.archiveArtifacts allowEmptyArchive: true, artifacts: 'playwright-report/**'
     stage('Accessibility') {
-          yarnBuilder.yarn('test:accessibility')
+      withEnv(['ENABLE_ACCESSIBILITY_AUDIT=true']) {
+        yarnBuilder.yarn('test:accessibility')
+      }
           publishHTML([
               allowMissing         : true,
               alwaysLinkToLastBuild: true,

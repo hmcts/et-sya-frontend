@@ -11,13 +11,15 @@
   "featureFlags": {
     "welsh": "true"
   },
+  "csrf": {
+    "secret": "TO BE PICKED UP FROM ENV"
+  },
   "session": {
     "maxAgeInMs": "3600000",
-    "previousSecret": "",
+    "secret": "local",
     "redis": {
       "host": "",
-      "key": "",
-      "secondaryKey": ""
+      "key": ""
     }
   },
   "services": {
@@ -54,7 +56,12 @@
     },
     "s2s": {
       "secret": "TO BE PICKED UP FROM ENV",
-      "url": "http://rpe-service-auth-provider-aat.service.core-compute-aat.internal"
+      "url": "http://rpe-service-auth-provider-aat.service.core-compute-aat.internal",
+      "serviceName": "et_sya"
+    },
+    "cui": {
+      "endpoint": "https://cui-ra.aat.platform.hmcts.net",
+      "hmctsServiceId": "BHA1"
     }
   },
   "pact": {
