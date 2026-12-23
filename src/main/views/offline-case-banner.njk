@@ -1,0 +1,14 @@
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% if isOfflineCase %}
+  {% set offlineCaseBannerHtml %}
+    <h3 class="govuk-notification-banner__heading">{{ offlineCase.bannerHeading }}</h3>
+    <p class="govuk-body">{{ offlineCase.bannerNoLongerManage }}</p>
+    <p class="govuk-body">{{ offlineCase.bannerDocuments }}</p>
+    <p class="govuk-body">{{ offlineCase.bannerUpdates }}</p>
+  {% endset %}
+  {{ govukNotificationBanner({
+    titleText: offlineCase.bannerTitle,
+    html: offlineCaseBannerHtml,
+    attributes: { id: "offline-case-banner" }
+  }) }}
+{% endif %}
