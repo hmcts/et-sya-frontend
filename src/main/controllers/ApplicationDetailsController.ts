@@ -20,6 +20,7 @@ import {
 import { getNewApplicationStatus } from './helpers/ApplicationStateHelper';
 import { createDownloadLink, findSelectedGenericTseApplication } from './helpers/DocumentHelpers';
 import { getPageContent } from './helpers/FormHelpers';
+import { isTransferredCase } from './helpers/OfflineCaseHelper';
 import { getLanguageParam } from './helpers/RouterHelpers';
 import { getDecisionContent } from './helpers/TseRespondentApplicationHelpers';
 
@@ -82,7 +83,7 @@ export default class ApplicationDetailsController {
 
     try {
       const newStatus = getNewApplicationStatus(selectedApplication);
-      if (newStatus) {
+      if (newStatus && !isTransferredCase(req.session.userCase)) {
         await getCaseApi(req.session.user?.accessToken).changeApplicationStatus(req.session.userCase, newStatus);
         selectedApplication.value.applicationState = newStatus;
         logger.info(`New status for claimant's application for case: ${req.session.userCase.id} - ${newStatus}`);
@@ -99,7 +100,7 @@ export default class ApplicationDetailsController {
       header,
       selectedApplication,
       appContent: getTseApplicationDetails(selectedApplication, translations, downloadLink, applicationDate),
-      isRespondButton: responseToTribunalRequired(selectedApplication),
+      isRespondButton: !isTransferredCase(req.session.userCase) && responseToTribunalRequired(selectedApplication),
       respondRedirectUrl,
       allResponses,
       decisionContent,

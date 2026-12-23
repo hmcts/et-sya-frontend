@@ -634,6 +634,28 @@ describe('handle update hub links statuses', () => {
 
     expect(mockLogger.error).toHaveBeenCalledWith('test error');
   });
+
+  it('should not update hub links statuses for an offline (transferred) case', async () => {
+    caseApi.updateHubLinksStatuses = jest.fn();
+    const req = mockRequest({ userCase: undefined, session: mockSession([], [], []) });
+    req.session.userCase = { ...req.session.userCase, state: CaseState.TRANSFERRED };
+
+    await handleUpdateHubLinksStatuses(req, mockLogger);
+
+    expect(caseApi.updateHubLinksStatuses).not.toHaveBeenCalled();
+  });
+});
+
+describe('offline (transferred) case state updates', () => {
+  it('should not mark a notification as viewed on an offline case', async () => {
+    caseApi.updateSendNotificationState = jest.fn();
+    const req = mockRequest({ userCase: undefined, session: mockSession([], [], []) });
+    req.session.userCase = { ...req.session.userCase, state: CaseState.TRANSFERRED };
+
+    await updateSendNotificationState(req, mockLogger);
+
+    expect(caseApi.updateSendNotificationState).not.toHaveBeenCalled();
+  });
 });
 
 describe('handle file upload', () => {

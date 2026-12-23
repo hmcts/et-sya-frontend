@@ -68,6 +68,7 @@ export default class ClaimantApplicationsController {
         showTabs,
         currentUrl: PageUrls.CLAIMANT_APPLICATIONS,
         yourSupportSaveError: consumeYourSupportSaveError(req),
+        offlineCase: req.t(TranslationKeys.OFFLINE_CASE, { returnObjects: true }),
       });
     }
   };

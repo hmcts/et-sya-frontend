@@ -19,7 +19,11 @@
               classes: ''
             }) }}
 
-            {% include "./citizen-hub-notification-banner.njk" %}
+            {% if isOfflineCase %}
+              {% include "./offline-case-banner.njk" %}
+            {% else %}
+              {% include "./citizen-hub-notification-banner.njk" %}
+            {% endif %}
 
             {% include "./multiples/multiplePanel.njk" %}
 
@@ -68,21 +72,25 @@
                 {{ viewEt1Claims }}
               </a>
             </p>
+            {% if not isOfflineCase %}
             <p class="govuk-body">
               <a href="{{ PageUrls.CONTACT_THE_TRIBUNAL + languageParam }}" class="govuk-link">
                 {{ contactTribunalMyCase }}
               </a>
             </p>
+            {% endif %}
             <p class="govuk-body">
               <a href="https://www.gov.uk/find-legal-advice" target="_blank" class="govuk-link">
                 {{ findLegalAdvice }}
               </a>
             </p>
+            {% if not isOfflineCase %}
             <p class="govuk-body">
               <a href="{{ PageUrls.APPOINT_LEGAL_REPRESENTATIVE + languageParam }}" class="govuk-link">
                 {{ appointLegalRepresentative }}
               </a>
             </p>
+            {% endif %}
 
             {% set sideBarContent %}
               {% include "./citizen-hub-sidebar.njk" %}

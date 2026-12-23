@@ -9,6 +9,7 @@ import { getFlagValue } from '../modules/featureFlag/launchDarkly';
 
 import { updateSendNotificationState } from './helpers/CaseHelpers';
 import { getPageContent } from './helpers/FormHelpers';
+import { isTransferredCase } from './helpers/OfflineCaseHelper';
 import { getLanguageParam } from './helpers/RouterHelpers';
 import { findSelectedSendNotification } from './helpers/StoredToSubmitHelpers';
 import {
@@ -43,7 +44,7 @@ export default class TribunalOrderOrRequestDetailsController {
     const redirectUrl =
       PageUrls.TRIBUNAL_RESPOND_TO_ORDER.replace(':orderId', req.params.orderId) + getLanguageParam(req.url);
 
-    const respondButton = anyResponseRequired(selectedRequestOrOrder);
+    const respondButton = !isTransferredCase(userCase) && anyResponseRequired(selectedRequestOrOrder);
 
     const translations: AnyRecord = {
       ...req.t(TranslationKeys.COMMON, { returnObjects: true }),

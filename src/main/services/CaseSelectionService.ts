@@ -6,6 +6,7 @@ import {
   translateTypesOfClaims,
 } from '../controllers/helpers/ApplicationTableRecordTranslationHelper';
 import { clearCaseTransferInfoIfStale, handleTransferredCaseRedirect } from '../controllers/helpers/CaseTransferHelper';
+import { isOfflineCase } from '../controllers/helpers/OfflineCaseHelper';
 import { getClaimStepsUrl, returnSafeCitizenHubUrl, returnSafePageUrl } from '../controllers/helpers/RouterHelpers';
 import { CaseApiDataResponse } from '../definitions/api/caseApiResponse';
 import { AppRequest } from '../definitions/appRequest';
@@ -36,6 +37,7 @@ export const getUserApplications = (
       url: getRedirectUrl(uCase, languageParam, isRepresenting),
       claimSubmittedDate: formatDate(uCase.submittedDate),
       deleteDraftUrl: `/claimant-application/${uCase.id}/delete${languageParam}&redirect=claimant-applications`,
+      isOffline: isOfflineCase(uCase),
     };
     translateTypesOfClaims(rec, translations);
     apps.push(rec);

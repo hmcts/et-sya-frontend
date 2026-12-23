@@ -46,6 +46,18 @@
       ] %}
       {% if showClaimantName %}{% set draftRow = (draftRow.slice(0, 3)).concat([{ text: claimantName }]).concat(draftRow.slice(4)) %}{% endif %}
       {% set draftApplications = (draftApplications.push(draftRow), draftApplications) %}
+    {% elif app.isOffline %}
+      {% set submittedRow = [
+        { text: dateStringToLocale(app.claimSubmittedDate) },
+        { html: '<span class="govuk-!-display-block">' + app.userCase.ethosCaseReference + '</span>' +
+            '<strong class="govuk-tag govuk-tag--grey govuk-!-margin-top-1 govuk-!-margin-bottom-1">' + offlineCase.statusTag + '</strong>' +
+            '<a class="govuk-link govuk-!-display-block" href="' + app.url + '" data-navigation-link aria-label="' + offlineCase.viewReadOnly + ' ' + col2 + ': ' + app.userCase.id + '">' + offlineCase.viewReadOnly + '</a>' },
+        { text: app.userCase.typeOfClaimString },
+        { text: app.respondents | safe },
+        { text: app.userCase.lastModified }
+      ] %}
+      {% if showClaimantName %}{% set submittedRow = (submittedRow.slice(0, 3)).concat([{ text: claimantName }]).concat(submittedRow.slice(4)) %}{% endif %}
+      {% set submittedApplications = (submittedApplications.push(submittedRow), submittedApplications) %}
     {% else %}
       {% set submittedRow = [
         { text: dateStringToLocale(app.claimSubmittedDate) },
