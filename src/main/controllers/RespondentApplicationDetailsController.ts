@@ -14,6 +14,7 @@ import { getAllResponses, getTseApplicationDetails } from './helpers/Application
 import { getNewApplicationStatus } from './helpers/ApplicationStateHelper';
 import { findSelectedGenericTseApplication } from './helpers/DocumentHelpers';
 import { getPageContent } from './helpers/FormHelpers';
+import { isTransferredCase } from './helpers/OfflineCaseHelper';
 import { getLanguageParam } from './helpers/RouterHelpers';
 import {
   getApplicationDocDownloadLink,
@@ -73,7 +74,9 @@ export default class RespondentApplicationDetailsController {
       return res.redirect(ErrorPages.NOT_FOUND);
     }
 
-    const respondButton = !selectedApplication.value.respondCollection?.some(r => r.value.from === Applicant.CLAIMANT);
+    const respondButton =
+      !isTransferredCase(req.session.userCase) &&
+      !selectedApplication.value.respondCollection?.some(r => r.value.from === Applicant.CLAIMANT);
     const content = getPageContent(req, <FormContent>{}, [
       TranslationKeys.COMMON,
       TranslationKeys.SIDEBAR_CONTACT_US,
@@ -81,7 +84,7 @@ export default class RespondentApplicationDetailsController {
     ]);
     try {
       const newStatus = getNewApplicationStatus(selectedApplication);
-      if (newStatus) {
+      if (newStatus && !isTransferredCase(req.session.userCase)) {
         await getCaseApi(req.session.user?.accessToken).changeApplicationStatus(req.session.userCase, newStatus);
         selectedApplication.value.applicationState = newStatus;
         logger.info(`New status for respondent's application for case: ${req.session.userCase.id} - ${newStatus}`);

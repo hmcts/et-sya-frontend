@@ -36,6 +36,7 @@ import {
 } from './ClaimantRepAnswersHelper';
 import { handleErrors, returnSessionErrors } from './ErrorHelpers';
 import { resetValuesIfNeeded, trimFormData } from './FormHelpers';
+import { isTransferredCase } from './OfflineCaseHelper';
 import { setUserCaseForRespondent } from './RespondentHelpers';
 import { returnNextPage, returnValidUrl } from './RouterHelpers';
 
@@ -206,6 +207,9 @@ export const handleUpdateClaimantRepAboutYou = async (req: AppRequest, logger: L
 };
 
 export const handleUpdateHubLinksStatuses = async (req: AppRequest, logger: Logger): Promise<void> => {
+  if (isTransferredCase(req.session.userCase)) {
+    return;
+  }
   try {
     await getCaseApi(req.session.user?.accessToken).updateHubLinksStatuses(req.session.userCase);
     logger.info(`Updated hub links statuses for case: ${req.session.userCase.id}`);
@@ -261,6 +265,9 @@ export const respondToApplication = async (req: AppRequest, logger: Logger): Pro
 };
 
 export const updateSendNotificationState = async (req: AppRequest, logger: Logger): Promise<void> => {
+  if (isTransferredCase(req.session.userCase)) {
+    return;
+  }
   try {
     await getCaseApi(req.session.user?.accessToken).updateSendNotificationState(req.session.userCase);
     logger.info(`Updated state for selectedRequestOrOrder: ${req.session.userCase.selectedRequestOrOrder.id}`);
@@ -274,6 +281,9 @@ export const updateJudgmentNotificationState = async (
   req: AppRequest,
   logger: Logger
 ): Promise<void> => {
+  if (isTransferredCase(req.session.userCase)) {
+    return;
+  }
   try {
     selectedJudgment.value.notificationState = HubLinkStatus.VIEWED;
     await getCaseApi(req.session.user?.accessToken).updateJudgmentNotificationState(
@@ -296,6 +306,9 @@ export const updateDecisionState = async (
   req: AppRequest,
   logger: Logger
 ): Promise<void> => {
+  if (isTransferredCase(req.session.userCase)) {
+    return;
+  }
   try {
     selectedDecision.value.decisionState = HubLinkStatus.VIEWED;
     await getCaseApi(req.session.user?.accessToken).updateDecisionState(appId, selectedDecision, req.session.userCase);

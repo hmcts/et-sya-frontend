@@ -91,6 +91,7 @@ export function fromApiFormat(fromApiCaseData: CaseApiDataResponse, req?: AppReq
     id: String(fromApiCaseData.id),
     ClaimantPcqId: fromApiCaseData.case_data?.ClaimantPcqId,
     ethosCaseReference: fromApiCaseData.case_data?.ethosCaseReference,
+    linkedCaseCT: fromApiCaseData.case_data?.linkedCaseCT,
     feeGroupReference: fromApiCaseData.case_data?.feeGroupReference,
     managingOffice: fromApiCaseData.case_data?.managingOffice,
     tribunalCorrespondenceEmail: fromApiCaseData.case_data?.tribunalCorrespondenceEmail,

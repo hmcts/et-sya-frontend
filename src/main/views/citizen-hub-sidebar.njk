@@ -6,12 +6,14 @@
   {{callEmployer}}
 </p>
 
+{% if not isOfflineCase %}
 <p class='govuk-body'>
   {{contactText}}
   <a href="{{PageUrls.CONTACT_THE_TRIBUNAL + languageParam}}">
     {{contactLink}}
   </a>
 </p>
+{% endif %}
 
 <h2 class="govuk-heading-s">
   {{englandWales}}

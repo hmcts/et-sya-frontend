@@ -21,6 +21,7 @@ import {
   clearTseFields,
   handleUpdateHubLinksStatuses,
 } from './helpers/CaseHelpers';
+import { handleTransferredCaseRedirect } from './helpers/CaseTransferHelper';
 import {
   activateRespondentApplicationsLink,
   checkIfRespondentIsSystemUser,
@@ -57,6 +58,7 @@ import {
   getJudgmentBannerContent,
   getJudgments,
 } from './helpers/JudgmentHelpers';
+import { isCrossCountryTransferredCase, isHubLinkAvailable, isOfflineCase } from './helpers/OfflineCaseHelper';
 import { getLanguageParam } from './helpers/RouterHelpers';
 import {
   activateTribunalOrdersAndRequestsLink,
@@ -85,10 +87,22 @@ export default class ClaimantRepHubController {
       logger.info('loading cases');
     } catch (error) {
       logger.error(`Error loading case ${caseId}: ${error.message}`);
+      if (await handleTransferredCaseRedirect(req, res, caseId, error)) {
+        return;
+      }
       return res.redirect('/not-found');
     }
 
+    // A case moved to another office continues online under a new case: keep the transferred-case page for it
+    if (
+      isCrossCountryTransferredCase(req.session.userCase) &&
+      (await handleTransferredCaseRedirect(req, res, caseId))
+    ) {
+      return;
+    }
+
     const userCase = req.session.userCase;
+    const offlineCase = isOfflineCase(userCase);
     const languageParam = getLanguageParam(req.url);
     const claimantRepresentedByOrganisation = isClaimantRepresentedByOrganisation(userCase);
 
@@ -150,17 +164,19 @@ export default class ClaimantRepHubController {
 
     const sections = repSectionIndexToLinkNames.map((linkNames, index) => ({
       title: (l: AnyRecord): string => l[`section${index + 1}`],
-      links: linkNames.map(linkName => {
-        const status = hubLinksStatuses[linkName];
-        return {
-          linkTxt: (l: AnyRecord): string =>
-            linkName === HubLinkNames.ContactTribunal ? l.contactTribunalRep : l[linkName],
-          status: (l: AnyRecord): string => l[status],
-          shouldShow: shouldHubLinkBeClickable(status, linkName),
-          url: () => getHubLinksUrlMap(isRespondentSystemUser, languageParam).get(linkName),
-          statusColor: () => statusColorMap.get(status),
-        };
-      }),
+      links: linkNames
+        .filter(linkName => isHubLinkAvailable(userCase, linkName))
+        .map(linkName => {
+          const status = hubLinksStatuses[linkName];
+          return {
+            linkTxt: (l: AnyRecord): string =>
+              linkName === HubLinkNames.ContactTribunal ? l.contactTribunalRep : l[linkName],
+            status: (l: AnyRecord): string => l[status],
+            shouldShow: shouldHubLinkBeClickable(status, linkName),
+            url: () => getHubLinksUrlMap(isRespondentSystemUser, languageParam).get(linkName),
+            statusColor: () => statusColorMap.get(status),
+          };
+        }),
     }));
 
     const aboutYouSection = {
@@ -184,7 +200,8 @@ export default class ClaimantRepHubController {
       statusColor: () => statusColorMap.get(HubLinkStatus.READY_TO_VIEW),
     });
 
-    const allSections = [aboutYouSection, ...sections];
+    // Personal details cannot be changed on an offline (read-only) case
+    const allSections = offlineCase ? sections : [aboutYouSection, ...sections];
 
     const notifications = setNotificationBannerData(userCase?.sendNotificationCollection, req.url);
     const generalNotifications = filterOutSpecialNotifications(notifications);
@@ -210,7 +227,7 @@ export default class ClaimantRepHubController {
     const showMultipleData = await showMutipleData(userCase);
     const showNoLongerRepresentedNotification = userCase?.claimantRepresentativeRemoved === YesOrNo.YES;
     const loginEmail = req.session.user?.email;
-    const showEmailChangedNote = repEmailDiffersFromLoginEmail(userCase, loginEmail);
+    const showEmailChangedNote = !offlineCase && repEmailDiffersFromLoginEmail(userCase, loginEmail);
 
     res.render(TranslationKeys.CLAIMANT_REP_HUB, {
       ...req.t(TranslationKeys.COMMON, { returnObjects: true }),
@@ -263,6 +280,8 @@ export default class ClaimantRepHubController {
       showEmailChangedNote,
       loginEmail,
       claimantRepresentedByOrganisation,
+      isOfflineCase: offlineCase,
+      offlineCase: req.t(TranslationKeys.OFFLINE_CASE, { returnObjects: true }),
     });
   };
 }

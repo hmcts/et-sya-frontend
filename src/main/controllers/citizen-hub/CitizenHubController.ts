@@ -52,6 +52,7 @@ import {
   getJudgmentBannerContent,
   getJudgments,
 } from '../helpers/JudgmentHelpers';
+import { isCrossCountryTransferredCase, isHubLinkAvailable, isOfflineCase } from '../helpers/OfflineCaseHelper';
 import { getLanguageParam } from '../helpers/RouterHelpers';
 import {
   activateTribunalOrdersAndRequestsLink,
@@ -89,9 +90,18 @@ export default class CitizenHubController {
       }
     }
 
+    // A case moved to another office continues online under a new case: keep the transferred-case page for it
+    if (
+      isCrossCountryTransferredCase(req.session.userCase) &&
+      (await handleTransferredCaseRedirect(req, res, req.params.caseId))
+    ) {
+      return;
+    }
+
     clearCaseTransferInfoIfStale(req, req.params.caseId);
 
     const userCase = req.session.userCase;
+    const offlineCase = isOfflineCase(userCase);
     const claimantRepresentedByOrganisation = isClaimantRepresentedByOrganisation(userCase);
     const showAboutYouForNonHmctsRep = isClaimantRepresentedByNonHmctsRepresentative(userCase);
     if (!userCase.hubLinksStatuses) {
@@ -159,16 +169,18 @@ export default class CitizenHubController {
       .map((__ignored, index) => {
         return {
           title: (l: AnyRecord): string => l[`section${index + 1}`],
-          links: sectionIndexToLinkNames[index].map(linkName => {
-            const status = hubLinksStatuses[linkName];
-            return {
-              linkTxt: (l: AnyRecord): string => l[linkName],
-              status: (l: AnyRecord): string => l[status],
-              shouldShow: shouldHubLinkBeClickable(status, linkName),
-              url: () => getHubLinksUrlMap(isRespondentSystemUser, languageParam).get(linkName),
-              statusColor: () => statusColorMap.get(status),
-            };
-          }),
+          links: sectionIndexToLinkNames[index]
+            .filter(linkName => isHubLinkAvailable(userCase, linkName))
+            .map(linkName => {
+              const status = hubLinksStatuses[linkName];
+              return {
+                linkTxt: (l: AnyRecord): string => l[linkName],
+                status: (l: AnyRecord): string => l[status],
+                shouldShow: shouldHubLinkBeClickable(status, linkName),
+                url: () => getHubLinksUrlMap(isRespondentSystemUser, languageParam).get(linkName),
+                statusColor: () => statusColorMap.get(status),
+              };
+            }),
         };
       })
       // The "About you" section is not shown on the citizen hub for anyone.
@@ -244,6 +256,8 @@ export default class CitizenHubController {
       claimantRepresentedByOrganisation,
       isClaimantRepresentedByNonHmctsRepresentative: showAboutYouForNonHmctsRep,
       yourSupportSaveError: consumeYourSupportSaveError(req),
+      isOfflineCase: offlineCase,
+      offlineCase: req.t(TranslationKeys.OFFLINE_CASE, { returnObjects: true }),
     });
   }
 }

@@ -42,6 +42,8 @@ export interface CaseApiDataResponse {
 export interface CaseData {
   caseUserRole?: string;
   ethosCaseReference?: string;
+  // e.g. "Transferred to ECM" or "Transferred to <office>" once a case is transferred
+  linkedCaseCT?: string;
   feeGroupReference?: string;
   caseType?: CaseType;
   ClaimantPcqId?: string;

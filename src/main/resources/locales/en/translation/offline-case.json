@@ -1,0 +1,9 @@
+{
+  "bannerTitle": "Important",
+  "bannerHeading": "This case is now being managed offline.",
+  "bannerNoLongerManage": "You can no longer manage this case through the online service.",
+  "bannerDocuments": "You can still view and download documents previously submitted or shared through this service, including claim forms, responses and attachments.",
+  "bannerUpdates": "Future updates about this case will not appear in this service. The tribunal will contact you by post or email with updates.",
+  "statusTag": "Offline",
+  "viewReadOnly": "View (read only)"
+}

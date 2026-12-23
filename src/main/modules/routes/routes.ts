@@ -209,6 +209,11 @@ import YourSupportController from '../../controllers/YourSupportController';
 import CitizenHubController from '../../controllers/citizen-hub/CitizenHubController';
 import CitizenHubDocumentController from '../../controllers/citizen-hub/CitizenHubDocumentController';
 import CitizenHubResponseFromRespondentController from '../../controllers/citizen-hub/CitizenHubResponseFromRespondentController';
+import {
+  OFFLINE_CASE_BLOCKED_GET_PATHS,
+  isOfflineCase,
+  offlineCaseGuard,
+} from '../../controllers/helpers/OfflineCaseHelper';
 import RepresentedClaimantAddressDetailsController from '../../controllers/represented-claimant/RepresentedClaimantAddressDetailsController';
 import RepresentedClaimantDateOfBirthController from '../../controllers/represented-claimant/RepresentedClaimantDateOfBirthController';
 import RepresentedClaimantDetailsCheckController from '../../controllers/represented-claimant/RepresentedClaimantDetailsCheckController';
@@ -243,6 +248,15 @@ export class Routes {
   public enableFor(app: Application): void {
     // Singleton controllers:
     const describeWhatHappenedController = new DescribeWhatHappenedController();
+
+    // Cases transferred offline (to ECM) are read-only: registered first so it runs before any handler
+    // that would change the case.
+    app.use((req: AppRequest, res, next) => {
+      res.locals.isOfflineCase = isOfflineCase(req.session?.userCase);
+      next();
+    });
+    app.get(OFFLINE_CASE_BLOCKED_GET_PATHS, offlineCaseGuard);
+    app.post('*', offlineCaseGuard);
 
     app.get(Urls.PCQ, new PcqController().get);
     app.get(PageUrls.HOME, new HomeController().get);

@@ -63,6 +63,7 @@ export interface Case {
   createdDate: string;
   lastModified: string;
   ethosCaseReference?: string;
+  linkedCaseCT?: string;
   feeGroupReference?: string;
   firstName?: string;
   lastName?: string;

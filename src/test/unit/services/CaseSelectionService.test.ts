@@ -668,6 +668,31 @@ describe('get User applications', () => {
     const result = getUserApplications(userCases, mockEnglishClaimTypesTranslations, '?lng=en');
     expect(result).toStrictEqual(mockApplications);
   });
+
+  it('should keep offline (transferred to ECM) cases and mark them as offline', () => {
+    const userCases: CaseWithId[] = [
+      {
+        id: '1786637776090539',
+        state: CaseState.TRANSFERRED,
+        linkedCaseCT: 'Transferred to ECM',
+        createdDate: 'September 1, 2022',
+        lastModified: 'September 1, 2022',
+        ethosCaseReference: '654321/2022',
+        respondents: [{ respondentName: 'Globo Corp' }],
+      } as CaseWithId,
+      {
+        id: '1234567',
+        state: CaseState.SUBMITTED,
+        createdDate: 'September 1, 2022',
+        lastModified: 'September 1, 2022',
+      } as CaseWithId,
+    ];
+    const result = getUserApplications(userCases, mockEnglishClaimTypesTranslations, '?lng=en');
+    expect(result).toHaveLength(2);
+    expect(result[0].isOffline).toBe(true);
+    expect(result[0].url).toBe('/citizen-hub/1786637776090539?lng=en');
+    expect(result[1].isOffline).toBe(false);
+  });
 });
 
 describe('getOverallStatus', () => {

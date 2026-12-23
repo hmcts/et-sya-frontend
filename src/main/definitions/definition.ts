@@ -21,6 +21,7 @@ export const enum CaseState {
   AWAITING_SUBMISSION_TO_HMCTS = 'AWAITING_SUBMISSION_TO_HMCTS',
   SUBMITTED = 'Submitted',
   ACCEPTED = 'Accepted',
+  TRANSFERRED = 'Transferred',
 }
 
 export const enum HubCaseState {
@@ -73,6 +74,8 @@ export interface ApplicationTableRecord {
   url: string;
   deleteDraftUrl: string;
   claimSubmittedDate: string;
+  // Transferred offline (to ECM): shown as read only
+  isOffline?: boolean;
 }
 
 export interface DocumentDetail {
