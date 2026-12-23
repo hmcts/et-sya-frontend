@@ -340,6 +340,7 @@ describe('Format Case Data to Frontend Model', () => {
       id: '1234',
       feeGroupReference: undefined,
       ethosCaseReference: undefined,
+      linkedCaseCT: undefined,
       createdDate: '19 August 2022',
       lastModified: '19 August 2022',
       state: CaseState.AWAITING_SUBMISSION_TO_HMCTS,
