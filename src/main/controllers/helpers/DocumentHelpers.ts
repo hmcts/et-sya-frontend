@@ -297,8 +297,15 @@ export const findContentTypeByDocumentDetail = (documentDetail: DocumentDetail):
   return contentType;
 };
 
+export const headerValueToString = (value: unknown): string | undefined => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  return Array.isArray(value) ? value.join(', ') : String(value);
+};
+
 export const findContentTypeByDocument = (document: AxiosResponse): string => {
-  let contentType = document.headers['content-type'];
+  let contentType = headerValueToString(document.headers['content-type']);
   if (!contentType) {
     let fileName: string = document?.headers?.originalfilename;
     if (!fileName) {

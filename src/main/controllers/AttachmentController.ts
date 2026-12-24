@@ -14,7 +14,12 @@ import {
   isDocInPseRespondCollection,
   isDocOnApplicationPage,
 } from './helpers/AllDocumentsHelper';
-import { isRequestDocId, isRequestResponseDocId, isRequestTribunalResponseDocId } from './helpers/DocumentHelpers';
+import {
+  headerValueToString,
+  isRequestDocId,
+  isRequestResponseDocId,
+  isRequestTribunalResponseDocId,
+} from './helpers/DocumentHelpers';
 
 const logger = getLogger('AttachmentController');
 
@@ -51,9 +56,9 @@ export default class AttachmentController {
       try {
         const streamingEnabled = await getFlagValue(FEATURE_FLAGS.DOCUMENT_STREAMING, null);
         const document = await getCaseApi(req.session.user?.accessToken).getCaseDocument(docId, streamingEnabled);
-        res.setHeader('Content-Type', document?.headers['content-type']);
+        res.setHeader('Content-Type', headerValueToString(document?.headers['content-type']));
         if (document?.headers['content-length']) {
-          res.setHeader('Content-Length', document.headers['content-length']);
+          res.setHeader('Content-Length', headerValueToString(document.headers['content-length']));
         }
         res.status(200);
         (document?.data as NodeJS.ReadableStream).pipe(res);
