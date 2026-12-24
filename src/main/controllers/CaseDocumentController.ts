@@ -12,6 +12,7 @@ import {
   combineUserCaseDocuments,
   findContentTypeByDocument,
   findContentTypeByDocumentDetail,
+  headerValueToString,
 } from './helpers/DocumentHelpers';
 
 const logger = getLogger('CaseDocumentController');
@@ -53,7 +54,7 @@ export default class CaseDocumentController {
         res.setHeader('Content-Type', 'application/pdf');
       }
       if (document.headers['content-length']) {
-        res.setHeader('Content-Length', document.headers['content-length']);
+        res.setHeader('Content-Length', headerValueToString(document.headers['content-length']));
       }
       res.status(200);
       (document.data as NodeJS.ReadableStream).pipe(res);

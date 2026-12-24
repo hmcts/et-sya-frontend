@@ -6,6 +6,7 @@ import {
   createDownloadLink,
   findContentTypeByDocument,
   findContentTypeByDocumentDetail,
+  headerValueToString,
   findDocumentMimeTypeByExtension,
   getDecisionDocId,
   getResponseDocId,
@@ -335,6 +336,20 @@ describe('FindContentTypeByDocument', () => {
     [documentWithoutContentTypeAndFileName, undefined],
   ])('%o document type should be %s', (documentItem: never, contentType: string) => {
     expect(findContentTypeByDocument(documentItem)).toStrictEqual(contentType);
+  });
+});
+
+describe('headerValueToString', () => {
+  it('returns undefined for a missing header', () => {
+    expect(headerValueToString(undefined)).toBeUndefined();
+    expect(headerValueToString(null)).toBeUndefined();
+  });
+
+  it('converts string, number, boolean and array header values to strings', () => {
+    expect(headerValueToString('application/pdf')).toBe('application/pdf');
+    expect(headerValueToString(1024)).toBe('1024');
+    expect(headerValueToString(true)).toBe('true');
+    expect(headerValueToString(['a', 'b'])).toBe('a, b');
   });
 });
 
